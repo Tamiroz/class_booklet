@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <title>חוברת חוגים | מרכז קהילתי בן גוריון</title>
+    
+    <!-- ספריית Page-Flip לדפדוף -->
+    <script src="page-flip.browser.js"></script>
+    <script>
+        if (typeof St === 'undefined' || !St.PageFlip) {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"><\/script>');
+        }
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #1e293b;
+            background-image: radial-gradient(circle at center, #334155 0%, #0f172a 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* סרגל עליון בסגנון מודרני (תואם FlipHTML5) */
+        .app-header {
+            width: 100%;
+            height: 48px;
+            min-height: 48px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 14px;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .header-logo {
+            font-size: 18px;
+        }
+
+        .header-title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+        .header-btn:hover, .header-btn:active {
+            background: rgba(56, 189, 248, 0.25);
+            border-color: rgba(56, 189, 248, 0.5);
+            color: #ffffff;
+        }
+
+        /* אזור גלילה ומרכוז מרכזי */
+        .viewport-wrapper {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+            position: relative;
+            padding: 6px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* הקונטיינר שקובע את גודל החוברת */
+        .flipbook-viewport {
+            width: 86vw;
+            height: calc(100vh - 116px);
+            height: calc(100dvh - 116px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: auto;
+            transition: width 0.15s ease, height 0.15s ease;
+        }
+
+        #flipbook {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* עיצוב הדף עצמו */
+        .page {
+            background-color: #ffffff;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .page img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            pointer-events: none; /* מאפשר לגרירת הדף לעבוד חלק */
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* קישורים אינטראקטיביים בתוך עמודים */
+        .page-link {
+            position: absolute;
+            display: block;
+            cursor: pointer;
+            z-index: 30;
+            pointer-events: auto !important;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .page-link:hover {
+            background-color: rgba(56, 189, 248, 0.22);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.6);
+        }
+
+        .page-link:active {
+            background-color: rgba(56, 189, 248, 0.4);
+        }
+
+        /* כפתורי חצים צדדיים צפים למחשב */
+        .nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(15, 23, 42, 0.75);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 24px;
+            width: 44px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(56, 189, 248, 0.85);
+            border-color: rgba(56, 189, 248, 1);
+        }
+        .nav-btn:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+        .btn-prev { right: 12px; } /* ב-RTL, עמוד קודם מימין */
+        .btn-next { left: 12px; }  /* ב-RTL, עמוד הבא משמאל */
+
+        /* סרגל כלים תחתון */
+        .app-toolbar {
+            height: 52px;
+            min-height: 52px;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            padding: 0 12px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .toolbar-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            min-width: 36px;
+            height: 34px;
+            padding: 0 6px;
+            font-size: 13px;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .toolbar-btn:hover:not(:disabled), .toolbar-btn:active:not(:disabled) {
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .toolbar-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        .page-badge {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            color: #e2e8f0;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .zoom-badge {
+            min-width: 48px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .toolbar-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.12);
+            margin: 0 2px;
+        }
+
+        /* התאמה למובייל (Layout תואם FlipHTML5) */
+        @media (max-width: 768px) {
+            .nav-btn {
+                display: none; /* חווית מובייל מבוססת החלקה בנגיעה וסרגל תחתון */
+            }
+            .app-header {
+                height: 44px;
+                min-height: 44px;
+                padding: 0 10px;
+            }
+            .header-title {
+                font-size: 12.5px;
+            }
+            .header-btn {
+                padding: 4px 7px;
+                font-size: 11.5px;
+            }
+            .header-btn span.btn-text {
+                display: none; /* במובייל מציגים רק אייקונים בסרגל העליון לחיסכון במקום */
+            }
+            .flipbook-viewport {
+                width: 98vw;
+                height: calc(100vh - 100px);
+                height: calc(100dvh - 100px);
+            }
+            .app-toolbar {
+                height: 48px;
+                min-height: 48px;
+                padding: 0 6px;
+                gap: 4px;
+            }
+            .toolbar-btn {
+                min-width: 32px;
+                height: 32px;
+                font-size: 12px;
+                padding: 0 4px;
+            }
+            .page-badge {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+            .zoom-badge {
+                min-width: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- כותרת עליונה בסגנון FlipHTML5 -->
+    <header class="app-header">
+        <div class="header-title-group">
+            <span class="header-logo">📖</span>
+            <div class="header-title">חוברת חוגים | מרכז בן גוריון</div>
+        </div>
+        <div class="header-actions">
+            <a href="https://bg.holonet.co.il" target="_blank" rel="noopener noreferrer" class="header-btn" title="אתר והרשמה">
+                <span>🌐</span>
+                <span class="btn-text">אתר והרשמה</span>
+            </a>
+            <a href="https://wa.me/972546691846" target="_blank" rel="noopener noreferrer" class="header-btn" title="וואטסאפ המרכז">
+                <span>💬</span>
+                <span class="btn-text">וואטסאפ</span>
+            </a>
+            <a href="tel:035528490" class="header-btn" title="טלפון: 03-5528490">
+                <span>📞</span>
+                <span class="btn-text">חיוג</span>
+            </a>
+            <button class="header-btn" id="btn-fullscreen" title="מסך מלא">
+                <span>⛶</span>
+                <span class="btn-text">מסך מלא</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- חצים צדדיים צפים למחשב -->
+    <button class="nav-btn btn-prev" id="btn-prev" title="עמוד קודם">❯</button>
+    <button class="nav-btn btn-next" id="btn-next" title="עמוד הבא">❮</button>
+    
+    <!-- אזור החוברת -->
+    <main class="viewport-wrapper" id="viewport-wrapper">
+        <div class="flipbook-viewport" id="flipbook-viewport">
+            <div id="flipbook">
+                <!-- עמוד 1 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-01.jpg" alt="עמוד 1">
+                    <a href="tel:035528490" class="page-link" style="left: 65%; top: 93%; width: 28%; height: 4%;" title="חיוג למרכז: 03-5528490"></a>
+                </div>
+
+                <!-- עמוד 2 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-02.jpg" alt="עמוד 2">
+                </div>
+
+                <!-- עמוד 3 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-03.jpg" alt="עמוד 3">
+                </div>
+
+                <!-- עמוד 4 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-04.jpg" alt="עמוד 4">
+                    <a href="https://bg.holonet.co.il/hug/1643731/%D7%9B%D7%93%D7%95%D7%A8%D7%A1%D7%9C-%D7%91%D7%A0%D7%95%D7%AA-%D7%90%D7%9C%D7%99%D7%A6%D7%95%D7%A8-%D7%97%D7%95%D7%9C%D7%95%D7%9F-(%D7%91%D7%9F-%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)-%D7%AA%D7%A9%D7%A4%22%D7%96-%D7%9B%D7%99%D7%AA%D7%95%D7%AA-%D7%93'-%D7%95'" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.80%; top: 17.03%; width: 81.59%; height: 5.83%;" title="כדורסל בנות אליצור חולון"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%94%D7%A4%D7%95%D7%A2%D7%9C%20%D7%97%D7%95%D7%9C%D7%95%D7%9F#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.69%; top: 22.86%; width: 81.81%; height: 13.29%;" title="הרשמה לחוג: הפועל חולון"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%98%D7%A0%D7%99%D7%A1%20%D7%A9%D7%95%D7%9C%D7%97%D7%9F#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.91%; top: 36.46%; width: 81.59%; height: 9.87%;" title="הרשמה לחוג: טניס שולחן"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%A7%D7%98%D7%A8%D7%92%D7%9C#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 9.02%; top: 46.49%; width: 81.37%; height: 17.18%;" title="הרשמה לחוג: קטרגל"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%A4%D7%99%D7%A7%D7%9C%D7%91%D7%95%D7%9C#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.80%; top: 64.06%; width: 81.59%; height: 13.68%;" title="הרשמה לחוג: פיקלבול"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 90.50%; width: 82.14%; height: 3.42%;" title="מעבר לכל החוגים והרשמה"></a>
+                </div>
+
+                <!-- עמוד 5 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-05.jpg" alt="עמוד 5">
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.36%; top: 90.42%; width: 82.14%; height: 3.50%;" title="מעבר לכל החוגים והרשמה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%A7%D7%A4%D7%95%D7%90%D7%A8%D7%94#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.69%; top: 17.26%; width: 81.70%; height: 14.54%;" title="הרשמה לחוג: קפוארה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%94%D7%A9%D7%A8%D7%93%D7%95%D7%AA#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.69%; top: 32.19%; width: 81.70%; height: 9.72%;" title="הרשמה לחוג: השרדות"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%94%D7%AA%D7%A2%D7%9E%D7%9C%D7%95%D7%AA%20%D7%A7%D7%A8%D7%A7%D7%A2#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.69%; top: 42.29%; width: 81.59%; height: 12.98%;" title="הרשמה לחוג: התעמלות קרקע"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%94%D7%AA%D7%A2%D7%9E%D7%9C%D7%95%D7%AA%20%D7%90%D7%95%D7%9E%D7%A0%D7%95%D7%AA%D7%99%D7%AA#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.69%; top: 55.43%; width: 81.48%; height: 6.38%;" title="הרשמה לחוג: התעמלות אומנותית"></a>
+                </div>
+
+                <!-- עמוד 6 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-06.jpg" alt="עמוד 6">
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.58%; top: 90.42%; width: 81.92%; height: 3.50%;" title="מעבר לכל החוגים והרשמה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%94%D7%99%D7%A4%20%D7%94%D7%95%D7%A4#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 9.02%; top: 17.10%; width: 81.48%; height: 42.61%;" title="הרשמה לחוג: היפ הופ"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%92%D7%9C%D7%92%D7%99%D7%9C%D7%99%D7%95%D7%AA#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.91%; top: 60.18%; width: 81.59%; height: 12.75%;" title="הרשמה לחוג: גלגיליות"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%94%D7%A0%D7%90%D7%94%20%D7%A9%D7%91%D7%AA%D7%A0%D7%95%D7%A2%D7%94#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.80%; top: 73.16%; width: 81.70%; height: 5.21%;" title="הרשמה לחוג: הנאה שבתנועה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%A8%D7%99%D7%AA%D7%9E%D7%95%D7%96%D7%99%D7%A7%D7%94#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.80%; top: 78.68%; width: 81.70%; height: 3.11%;" title="הרשמה לחוג: ריתמוזיקה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%90%D7%95%D7%A4%D7%A0%D7%99%D7%99%D7%9D#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.80%; top: 82.10%; width: 81.59%; height: 6.06%;" title="הרשמה לחוג: אופניים"></a>
+                </div>
+
+                <!-- עמוד 7 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-07.jpg" alt="עמוד 7">
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 90.42%; width: 82.14%; height: 3.42%;" title="מעבר לכל החוגים והרשמה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%97%D7%91%D7%A8%D7%99%D7%9D#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 17.26%; width: 82.14%; height: 13.84%;" title="הרשמה לחוג: חברים"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%97%D7%A7%D7%A8%20%D7%94%D7%9E%D7%93%D7%A2#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.58%; top: 31.41%; width: 81.92%; height: 18.50%;" title="הרשמה לחוג: חקר המדע"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%AA%D7%9B%D7%A9%D7%99%D7%98%D7%A0%D7%95%D7%AA#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 50.38%; width: 81.92%; height: 4.51%;" title="הרשמה לחוג: תכשיטנות"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%A4%D7%95%D7%A7%D7%99%D7%9E%D7%95%D7%A0%D7%99%D7%9D#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.36%; top: 54.97%; width: 82.14%; height: 5.91%;" title="הרשמה לחוג: פוקימונים"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=AI#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.36%; top: 61.27%; width: 82.14%; height: 13.76%;" title="הרשמה לחוג: AI"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%99%D7%9C%D7%93%D7%99%20%D7%94%D7%9E%D7%97%D7%A8#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.25%; top: 75.18%; width: 82.03%; height: 13.84%;" title="הרשמה לחוג: ילדי המחר"></a>
+                </div>
+
+                <!-- עמוד 8 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-08.jpg" alt="עמוד 8">
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.69%; top: 90.50%; width: 82.03%; height: 3.34%;" title="מעבר לכל החוגים והרשמה"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%90%D7%91%D7%99%20%D7%9B%D7%93%D7%95%D7%A8%D7%99#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.58%; top: 17.42%; width: 82.03%; height: 4.12%;" title="הרשמה לחוג: אבי כדורי"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%A7%D7%A4%D7%95%D7%90%D7%A8%D7%94%20(%D7%91%D7%9F%20%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)%20%D7%AA%D7%A9%D7%A4%22%D7%96%20%D7%9E%D7%91%D7%95%D7%92%D7%A8%D7%99%D7%9D#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.36%; top: 22.16%; width: 82.03%; height: 4.20%;" title="הרשמה לחוג: קפוארה (בן גוריון) תשפ&quot;ז מבוגרים"></a>
+                    <a href="https://bg.holonet.co.il/hug/1643733/%D7%98%D7%A0%D7%99%D7%A1-%D7%A9%D7%95%D7%9C%D7%97%D7%9F-(%D7%91%D7%9F-%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)-%D7%AA%D7%A9%D7%A4%22%D7%96-%D7%91%D7%95%D7%92%D7%A8%D7%99%D7%9D" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.25%; top: 26.82%; width: 82.03%; height: 4.43%;" title="טניס שולחן (בן גוריון) בוגרים"></a>
+                    <a href="https://bg.holonet.co.il/hug/1643730/%D7%A4%D7%99%D7%9C%D7%90%D7%98%D7%99%D7%A1-(%D7%91%D7%9F-%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)-%D7%AA%D7%A9%D7%A4%22%D7%96-%D7%99%D7%9E%D7%99-%D7%92'" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 31.57%; width: 81.92%; height: 4.43%;" title="פילאטיס (בן גוריון)"></a>
+                    <a href="https://bg.holonet.co.il/hug/1643750/%D7%94%D7%AA%D7%A2%D7%9E%D7%9C%D7%95%D7%AA-%D7%9C%D7%92%D7%99%D7%9C-%D7%94%D7%A9%D7%9C%D7%99%D7%A9%D7%99-(%D7%91%D7%9F-%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)-%D7%AA%D7%A9%D7%A4%22%D7%96-%D7%99%D7%9E%D7%99-%D7%92'" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 36.31%; width: 82.14%; height: 4.35%;" title="התעמלות לגיל השלישי"></a>
+                    <a href="https://bg.holonet.co.il/search/hug?mercaz=123&free=%D7%91%D7%95%D7%A0%D7%94%20%D7%A2%D7%A6%D7%9D#search-list" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 40.97%; width: 81.92%; height: 4.20%;" title="הרשמה לחוג: בונה עצם"></a>
+                    <a href="https://bg.holonet.co.il/hug/1648199/%D7%95%D7%99%D7%92'%D7%A0%D7%A0%D7%94-%D7%99%D7%95%D7%92%D7%94-(%D7%91%D7%9F-%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)-%D7%AA%D7%A9%D7%A4%22%D7%96-%D7%99%D7%9E%D7%99-%D7%91'-%D7%A2%D7%A8%D7%91" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.47%; top: 45.72%; width: 81.92%; height: 4.28%;" title="ויג'ננה יוגה"></a>
+                    <a href="https://bg.holonet.co.il/hug/1643729/%D7%A6%D7%99%D7%95%D7%A8-%D7%9C%D7%91%D7%95%D7%92%D7%A8%D7%99%D7%9D-(%D7%91%D7%9F-%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%9F)-%D7%AA%D7%A9%D7%A4%22%D7%96-%D7%99%D7%9E%D7%99-%D7%90'" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 8.58%; top: 50.38%; width: 81.81%; height: 4.35%;" title="ציור לבוגרים"></a>
+                </div>
+
+                <!-- עמוד 9 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-09.jpg" alt="עמוד 9">
+                    <a href="https://bg.holonet.co.il/info/1218/%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F-%D7%92%D7%9E%D7%9C%D7%90%D7%99%D7%9D" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 13.19%; top: 17.49%; width: 73.45%; height: 67.64%;" title="מועדון גמלאים"></a>
+                    <a href="mailto:tasoka-vo@holonet.org.il" class="page-link" style="left: 25%; top: 44%; width: 45%; height: 4%;" title="אימייל תעסוקה: tasoka-vo@holonet.org.il"></a>
+                </div>
+
+                <!-- עמוד 10 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-10.jpg" alt="עמוד 10">
+                    <a href="tel:0507265952" class="page-link" style="left: 30%; top: 46%; width: 40%; height: 4%;" title="טלפון/וואטסאפ: 050-7265952"></a>
+                </div>
+
+                <!-- עמוד 11 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-11.jpg" alt="עמוד 11">
+                    <a href="https://bg.holonet.co.il/info/1219/%D7%AA%D7%9B%D7%A0%D7%99%D7%AA-%D7%A2%D7%9E%D7%99%D7%AA%D7%99%D7%9D" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 13.08%; top: 17.42%; width: 73.67%; height: 67.56%;" title="תכנית עמיתים"></a>
+                    <a href="mailto:amitim-bg@holonet.org.il" class="page-link" style="left: 25%; top: 57%; width: 45%; height: 4%;" title="אימייל עמיתים: amitim-bg@holonet.org.il"></a>
+                </div>
+
+                <!-- עמוד 12 -->
+                <div class="page">
+                    <img src="pages/ben-gurion-page-12.jpg" alt="עמוד 12">
+                    <a href="https://bg.holonet.co.il/" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 54.65%; top: 79.69%; width: 16.05%; height: 2.18%;" title="אתר מרכז בן גוריון"></a>
+                    <a href="https://www.facebook.com/Merkaz.Kehilati.BenGurion" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 44.42%; top: 77.59%; width: 19.68%; height: 2.49%;" title="דף הפייסבוק של המרכז"></a>
+                    <a href="mailto:moranbl@holonet.org.il" class="page-link" style="left: 22%; top: 30.5%; width: 56%; height: 3%;" title="אימייל: moranbl@holonet.org.il"></a>
+                    <a href="mailto:hugim-ben@holonet.org.il" class="page-link" style="left: 22%; top: 36.2%; width: 56%; height: 3%;" title="אימייל: hugim-ben@holonet.org.il"></a>
+                    <a href="mailto:khila-be@holonet.org.il" class="page-link" style="left: 22%; top: 41.9%; width: 56%; height: 3%;" title="אימייל: khila-be@holonet.org.il"></a>
+                    <a href="mailto:ben-gurion@holonet.org.il" class="page-link" style="left: 22%; top: 47.6%; width: 56%; height: 3%;" title="אימייל: ben-gurion@holonet.org.il"></a>
+                    <a href="mailto:tasoka-vo@holonet.org.il" class="page-link" style="left: 22%; top: 53.3%; width: 56%; height: 3%;" title="אימייל: tasoka-vo@holonet.org.il"></a>
+                    <a href="mailto:amitim-be@holonet.org.il" class="page-link" style="left: 22%; top: 59.0%; width: 56%; height: 3%;" title="אימייל: amitim-be@holonet.org.il"></a>
+                    <a href="mailto:nana-bg@holonet.org.il" class="page-link" style="left: 22%; top: 64.7%; width: 56%; height: 3%;" title="אימייל: nana-bg@holonet.org.il"></a>
+                    <a href="https://wa.me/972546691846" target="_blank" rel="noopener noreferrer" class="page-link" style="left: 20%; top: 86.5%; width: 60%; height: 4.5%;" title="הודעת וואטסאפ: 054-6691846"></a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- סרגל כלים תחתון תואם מובייל ודסקטופ -->
+    <footer class="app-toolbar">
+        <div class="toolbar-group">
+            <button class="toolbar-btn" id="tb-first" title="עמוד ראשון">⏮</button>
+            <button class="toolbar-btn" id="tb-prev" title="עמוד קודם">❯</button>
+            <div class="page-badge" id="page-indicator">עמוד 1 / 12</div>
+            <button class="toolbar-btn" id="tb-next" title="עמוד הבא">❮</button>
+            <button class="toolbar-btn" id="tb-last" title="עמוד אחרון">⏭</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- בקרות זום -->
+        <div class="toolbar-group">
+            <button class="toolbar-btn" id="btn-zoom-out" title="הקטן זום">➖</button>
+            <button class="toolbar-btn zoom-badge" id="btn-zoom-reset" title="אפס זום ל-100%">100%</button>
+            <button class="toolbar-btn" id="btn-zoom-in" title="הגדל זום">➕</button>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const flipbookEl = document.getElementById('flipbook');
+            const viewportEl = document.getElementById('flipbook-viewport');
+            const pageIndicator = document.getElementById('page-indicator');
+
+            const btnNext = document.getElementById('btn-next');
+            const btnPrev = document.getElementById('btn-prev');
+            const tbNext = document.getElementById('tb-next');
+            const tbPrev = document.getElementById('tb-prev');
+            const tbFirst = document.getElementById('tb-first');
+            const tbLast = document.getElementById('tb-last');
+
+            const btnZoomIn = document.getElementById('btn-zoom-in');
+            const btnZoomOut = document.getElementById('btn-zoom-out');
+            const btnZoomReset = document.getElementById('btn-zoom-reset');
+            const btnFullscreen = document.getElementById('btn-fullscreen');
+
+            const totalPages = 12;
+
+            // -------------------------------------------------------------
+            // הגדרת מנוע הדפדוף: תמיכה מושלמת במובייל ובדסקטופ
+            // -------------------------------------------------------------
+            const pageFlip = new St.PageFlip(flipbookEl, {
+                width: 500,           // רוחב פרופורציונלי לדף
+                height: 707,          // גובה פרופורציונלי (יחס A4)
+                size: "stretch",      // מותח אוטומטית למקסימום האפשרי בקונטיינר
+                minWidth: 250,
+                maxWidth: 2000,
+                minHeight: 350,
+                maxHeight: 2828,
+                maxShadowOpacity: 0.4,
+                showCover: true,      // מתחיל מעמוד שער בודד
+                usePortrait: true,    // מעבר חלק לעמוד בודד במובייל ומסכים צרים
+                direction: "rtl",     // כיוון עברית: מימין לשמאל
+                clickEventForward: true, // מאפשר לחיצה ישירה על קישורים
+                mobileScrollSupport: true
+            });
+
+            // טעינת העמודים מה-HTML
+            pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+
+            // -------------------------------------------------------------
+            // עדכון מחוון עמודים ומצב כפתורי ניווט
+            // -------------------------------------------------------------
+            function updateState() {
+                const currentPage = pageFlip.getCurrentPageIndex(); // 0-based
+                const orientation = pageFlip.getOrientation();
+                
+                if (orientation === 'landscape' && currentPage > 0 && currentPage < totalPages - 1) {
+                    pageIndicator.textContent = `עמודים ${currentPage + 1}-${currentPage + 2} / ${totalPages}`;
+                } else {
+                    pageIndicator.textContent = `עמוד ${currentPage + 1} / ${totalPages}`;
+                }
+
+                const isStart = (currentPage === 0);
+                const isEnd = (currentPage >= totalPages - 1);
+
+                btnPrev.disabled = isStart;
+                tbPrev.disabled = isStart;
+                tbFirst.disabled = isStart;
+
+                btnNext.disabled = isEnd;
+                tbNext.disabled = isEnd;
+                tbLast.disabled = isEnd;
+            }
+
+            pageFlip.on('flip', updateState);
+            pageFlip.on('changeOrientation', updateState);
+            pageFlip.on('init', updateState);
+
+            // פעולות ניווט
+            const goNext = () => pageFlip.flipNext();
+            const goPrev = () => pageFlip.flipPrev();
+            const goFirst = () => pageFlip.flip(0);
+            const goLast = () => pageFlip.flip(totalPages - 1);
+
+            btnNext.addEventListener('click', goNext);
+            tbNext.addEventListener('click', goNext);
+            btnPrev.addEventListener('click', goPrev);
+            tbPrev.addEventListener('click', goPrev);
+            tbFirst.addEventListener('click', goFirst);
+            tbLast.addEventListener('click', goLast);
+
+            // תמיכה במקשי מקלדת
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') goNext();
+                if (e.key === 'ArrowRight') goPrev();
+                if (e.key === 'Home') goFirst();
+                if (e.key === 'End') goLast();
+                if (e.key === '+' || e.key === '=') zoomIn();
+                if (e.key === '-' || e.key === '_') zoomOut();
+                if (e.key === '0' || e.key === 'Escape') resetZoom();
+            });
+
+            // -------------------------------------------------------------
+            // בקרת זום נקייה ורספונסיבית
+            // -------------------------------------------------------------
+            const zoomFactors = [0.8, 1.0, 1.2, 1.4, 1.65, 2.0];
+            let currentZoomIdx = 1; // 1.0 (100%)
+
+            function applyZoom() {
+                const factor = zoomFactors[currentZoomIdx];
+                const isMobile = window.innerWidth <= 768;
+                const baseWidth = isMobile ? 98 : 86;
+                const headerOffset = isMobile ? 100 : 116;
+                
+                if (factor === 1.0) {
+                    viewportEl.style.width = `${baseWidth}vw`;
+                    viewportEl.style.height = `calc(100vh - ${headerOffset}px)`;
+                } else {
+                    viewportEl.style.width = `calc(${baseWidth}vw * ${factor})`;
+                    viewportEl.style.height = `calc((100vh - ${headerOffset}px) * ${factor})`;
+                }
+
+                // עדכון מנוע ה-PageFlip ברזולוציה מלאה
+                pageFlip.update();
+
+                btnZoomReset.textContent = `${Math.round(factor * 100)}%`;
+                btnZoomOut.disabled = (currentZoomIdx === 0);
+                btnZoomIn.disabled = (currentZoomIdx === zoomFactors.length - 1);
+            }
+
+            function zoomIn() {
+                if (currentZoomIdx < zoomFactors.length - 1) {
+                    currentZoomIdx++;
+                    applyZoom();
+                }
+            }
+
+            function zoomOut() {
+                if (currentZoomIdx > 0) {
+                    currentZoomIdx--;
+                    applyZoom();
+                }
+            }
+
+            function resetZoom() {
+                currentZoomIdx = 1; // 100%
+                applyZoom();
+            }
+
+            btnZoomIn.addEventListener('click', zoomIn);
+            btnZoomOut.addEventListener('click', zoomOut);
+            btnZoomReset.addEventListener('click', resetZoom);
+
+            // התאמה בעת סיבוב מסך
+            window.addEventListener('resize', () => {
+                applyZoom();
+            });
+
+            // מסך מלא
+            btnFullscreen.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
